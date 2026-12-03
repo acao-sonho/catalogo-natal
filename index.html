@@ -49,6 +49,7 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
 .quero:active{transform:scale(.98)}
 footer{text-align:center;padding:30px 16px;background:var(--verde);color:var(--ourol);font-family:'Cormorant Garamond',serif;font-size:24px}
 footer small{display:block;font-family:Jost;font-size:13px;color:#E9E2D0aa;margin-top:6px}
+.corp{display:block;width:max-content;margin:0 0 6px;padding:4px 10px;border-radius:999px;background:var(--verm);color:#fff;font:600 12px Jost,sans-serif;letter-spacing:.3px}
 </style></head><body>
 <header><span class="selo">Venda Corporativa · Natal 2026</span><h1>Natal dos <em>Sonhos</em></h1><p class="sub">Sonho dos Pés · escolha o seu presente</p></header>
 <nav><div class="chips" id="chips"></div></nav>
@@ -64,12 +65,12 @@ function chip(n,q){const b=document.createElement('button');b.className='chip'+(
 function card(p){const el=document.createElement('div');el.className='card';
  const show=i=>{const c=p.cores[i];el.querySelector('.foto img').src=(window.IMG||{})[c.ref]||'';el.querySelector('.cor').textContent=c.cor;
   const off=c.de>c.preco?Math.round((1-c.preco/c.de)*100):0;
-  el.querySelector('.preco').innerHTML=(off?'<span class="de">'+brl(c.de)+'</span>':'')+'<span class="por">'+brl(c.preco)+'</span>';
+  const corp=Math.round(c.preco*70)/100;el.querySelector('.preco').innerHTML='<span class="corp">Na venda corporativa 30%</span><span class="de">'+brl(c.preco)+'</span> <span class="por">'+brl(corp)+'</span>';
   const t=el.querySelector('.off');t.style.display=off?'':'none';t.textContent='-'+off+'%';
   el.querySelector('.ref').textContent='Ref. '+c.ref;
   el.querySelectorAll('.bol button').forEach((b,k)=>b.classList.toggle('on',k===i));
   let tam='';const T=el.querySelector('.tams'),Q=el.querySelector('.quero');
-  const link=()=>{const m='Olá! Vi no catálogo de Natal e quero separar este produto:\n'+p.nome+' – '+c.cor+'\nRef. '+c.ref+'\nTamanho: '+(tam||'(escolher)')+'\nValor: '+brl(c.preco);Q.href='https://wa.me/5521979013991?text='+encodeURIComponent(m);Q.textContent=tam?'EU QUERO · TAM '+tam:'EU QUERO'};
+  const link=()=>{const m='Olá! Vi no catálogo de Natal e quero separar este produto:\n'+p.nome+' – '+c.cor+'\nRef. '+c.ref+'\nTamanho: '+(tam||'(escolher)')+'\nValor na venda corporativa (30% off): '+brl(corp);Q.href='https://wa.me/5521979013991?text='+encodeURIComponent(m);Q.textContent=tam?'EU QUERO · TAM '+tam:'EU QUERO'};
   T.innerHTML='';c.est.forEach(([t,q])=>{const b=document.createElement('button');b.innerHTML='';b.append(t);const sm=document.createElement('small');sm.textContent=q+(q>1?' pçs':' pç');b.append(sm);b.onclick=()=>{tam=tam===t?'':t;T.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b&&tam));link()};T.append(b)});link()};
  el.innerHTML='<div class="foto"><img loading="lazy" alt=""><span class="off"></span></div><div class="info"><div class="nome"></div><div class="cor"></div>'+(p.cores.length>1?'<div class="bol">'+p.cores.map(c=>'<button aria-label="'+c.cor+'"><img loading="lazy" src="'+((window.IMG||{})[c.ref]||'')+'" alt=""></button>').join('')+'</div>':'')+'<div class="preco"></div><div class="tl">Tamanhos disponíveis (peças):</div><div class="tams"></div><div class="ref"></div><a class="quero" target="_blank" rel="noopener">EU QUERO</a></div>';
  el.querySelector('.nome').textContent=p.nome;
