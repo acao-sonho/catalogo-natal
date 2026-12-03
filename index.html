@@ -68,7 +68,7 @@ function chip(n,q){const b=document.createElement('button');b.className='chip'+(
 function card(p){const el=document.createElement('div');el.className='card';
  const show=i=>{const c=p.cores[i];el.querySelector('.foto img').src=(window.IMG||{})[c.ref]||'';el.querySelector('.cor').textContent=c.cor;
   const off=c.de>c.preco?Math.round((1-c.preco/c.de)*100):0;
-  const corp=Math.round(c.preco*70)/100;el.querySelector('.preco').innerHTML='<span class="corp">Venda corporativa -30%</span><span class="de">'+brl(c.preco)+'</span> <span class="por">'+brl(corp)+'</span>';
+  const corp=Math.round(c.preco*70)/100;el.querySelector('.preco').innerHTML='<span class="corp">Na venda corporativa 30%</span><span class="de">'+brl(c.preco)+'</span> <span class="por">'+brl(corp)+'</span>';
   const t=el.querySelector('.off');t.style.display=off?'':'none';t.textContent='-'+off+'%';
   el.querySelector('.ref').textContent='Ref. '+c.ref;el.querySelector('.cdv').style.display=c.cd?'':'none';el.querySelector('.tl').textContent=c.cd?'Tamanhos:':'Tamanhos disponíveis (peças):';
   el.querySelectorAll('.bol button').forEach((b,k)=>b.classList.toggle('on',k===i));
