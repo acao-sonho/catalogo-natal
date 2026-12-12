@@ -1,8 +1,8 @@
-# Atualiza estoque (coleta da Central de Giro, só leitura) e preços do site nos dois catálogos. NÃO publica.
+# Atualiza estoque (site/estoque.json do Catálogo das Lojas, só leitura) e preços do site nos dois catálogos. NÃO publica.
 # Uso: python -I -X utf8 atualizar_estoque.py   (lojas com queda fora do normal ficam com o estoque anterior)
 import json,re,os,sys,time,urllib.request,concurrent.futures as cf,collections,tempfile
 AQ=os.path.dirname(os.path.abspath(__file__));J=lambda n:os.path.join(AQ,n)
-CP=r'C:\Users\sac wollner\Desktop\Brain\Sonho\Central de Giro\dados\_coleta.json'
+CP=r'C:\Users\sac wollner\Desktop\catalogo-lojas\site\estoque.json'
 assert time.strftime('%Y%m%d',time.localtime(os.path.getmtime(CP)))==time.strftime('%Y%m%d'),'coleta não é de hoje'
 C=json.load(open(CP,encoding='utf-8'));dec=json.JSONDecoder()
 def ler(s,k):
@@ -12,17 +12,17 @@ sl=open(J('lojas.js'),encoding='utf-8').read();LO,_,le=ler(sl,'window.LOJAS=')
 H=open(J('index.html'),encoding='utf-8').read();P,pi,pf=ler(H,'const P=')
 K=[('RASTEIRA','Rasteirinhas'),('CHINELO','Chinelos'),('TENIS','Tênis'),('PAPETE','Papetes'),('TAMANCO','Sandálias e Saltos'),('SANDALIA','Sandálias e Saltos'),('ANABELA','Sandálias e Saltos'),('MULE','Sandálias e Saltos'),('SAPATILHA','Sapatilhas'),('MOCASSIM','Mocassins'),('ALPARGATA','Sapatilhas'),('SCARPIN','Scarpins'),('BOTA','Botas'),('PLATAFORMA','Plataformas'),('BOLSA','Bolsas'),('CARTEIRA','Carteiras e Acessórios'),('PORTA','Carteiras e Acessórios'),('CHAVEIRO','Carteiras e Acessórios'),('CINTO','Cintos')]
 cat=lambda s:next((v for k,v in K if k in s.upper()),None)
-L={l['num']:l['cod'] for l in C['L']};E={};info={};rel={}
+assert C['quando'].startswith(time.strftime('%d/%m/%Y')),'estoque não é de hoje: '+C['quando'];E={};info={};rel={}
 pc=lambda e:sum(q for t in e.values() for _,q in t)
 for l in LO:
   n=l['n'];e={}
-  for it in C['J']['est'].get(L.get(n),{}).get('items',[]):
-    t=[['Único' if x['s']=='U' else x['s'],x['q']] for x in it['tams'] if x['q']>0];c=cat(it['sub'])
+  for r,t in C['est'].get(n,{}).items():
+    ref,desc,cd,sub=C['prod'][r][:4];c=cat(sub)
     if t and c:
-      r=it['ref']+it['cor'];e[r]=t;info.setdefault(r,(it['ref'],c,it['desc'],it['corDesc']))
+      e[r]=t;info.setdefault(r,(ref,c,desc,cd))
   a,b=pc(E0[n]),pc(e);seg=b<a*.6 or len(e)<len(E0[n])*.7
   E[n]=E0[n] if seg else e
-  print(n,l['nome'],C['J']['giro'].get(L.get(n),{}).get('estoqueDe'),'| cores',len(E0[n]),'>',len(e),'| peças',a,'>',b,'| saiu',len(set(E0[n])-set(e)),'entrou',len(set(e)-set(E0[n])),'*** SEGURADA' if seg else '')
+  print(n,l['nome'],C['quando'],'| cores',len(E0[n]),'>',len(e),'| peças',a,'>',b,'| saiu',len(set(E0[n])-set(e)),'entrou',len(set(e)-set(E0[n])),'*** SEGURADA' if seg else '')
 # preços do site
 D=os.path.join(tempfile.gettempdir(),'vt_'+time.strftime('%Y%m%d'));os.makedirs(D,exist_ok=True)
 M=sorted({m for m,*_ in info.values()}|{p['modelo'] for p in P});bad=[]
