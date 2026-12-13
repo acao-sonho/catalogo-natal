@@ -54,9 +54,11 @@ footer small{display:block;font-family:Jost;font-size:13px;color:#E9E2D0aa;margi
 .card:not(.aberto) .tl,.card:not(.aberto) .tams,.card:not(.aberto) .cdv{display:none!important}.foto,.nome{cursor:pointer}.vt{display:block;width:100%;margin:8px 0 4px;padding:9px;border:1.5px solid var(--linha);border-radius:10px;background:var(--neve);font:600 14px Jost,sans-serif;color:var(--verde);cursor:pointer}.card.aberto .tl{margin-top:6px}
 .grid{align-items:start}
 .lj{display:flex;align-items:center;gap:8px;padding:0 16px 10px}.lj label{font:600 13px Jost,sans-serif;color:var(--suave);text-transform:uppercase;letter-spacing:.5px}.lj select{flex:1;min-width:0;padding:10px 12px;border:1.5px solid var(--ouro);border-radius:12px;background:#fff;font:600 16px Jost,sans-serif;color:var(--tinta)}
+.bq{padding:0 16px 10px}.bq[hidden]{display:none}.bq input{width:100%;padding:11px 14px;border:1.5px solid var(--ouro);border-radius:12px;background:#fff;font:500 16px Jost,sans-serif;color:var(--tinta)}.bq input:focus{outline:2px solid var(--ourol)}
+.vazio{text-align:center;padding:34px 8px;font-size:17px;line-height:1.45;color:var(--suave)}.vazio b{color:var(--verm)}.vazio div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
 </style></head><body>
 <header><span class="selo" id="selo">Venda Corporativa · Natal 2026</span><h1>Natal dos <em>Sonhos</em></h1><p class="sub">Sonho dos Pés · escolha o seu presente</p></header>
-<nav><div class="lj"><label for="loja">Loja</label><select id="loja"></select></div><div class="chips" id="chips"></div></nav>
+<nav><div class="lj"><label for="loja">Loja</label><select id="loja"></select></div><div class="bq" id="bq" hidden><input id="q" type="search" inputmode="numeric" enterkeyhint="search" autocomplete="off" aria-label="Buscar pela referência" placeholder="Buscar pela referência (ex.: 42286)"></div><div class="chips" id="chips"></div></nav>
 <main id="lista"></main>
 <footer>Toda nova história começa com um sonho.<small>Preços sujeitos à disponibilidade de estoque.</small></footer>
 <script src="lojas.js"></script><script src="todos.js"></script><script src="img8.js"></script><script src="img9.js"></script><script src="img0.js"></script><script src="img1.js"></script><script src="img2.js"></script><script src="img3.js"></script><script src="img4.js"></script><script src="img5.js"></script><script src="img6.js"></script><script src="img7.js"></script><script>
@@ -68,8 +70,14 @@ const CORP=()=>window.MODO==='corp';const IGC=()=>CORP()&&LJ==='049';
 const cor=p=>IGC()?p.cores.filter(c=>c.est.length):p.cores.filter(c=>(EST[LJ]||{})[c.ref]).map(c=>Object.assign({},c,{est:EST[LJ][c.ref],cd:0}));
 const PV=()=>(IGC()?P:PALL).map(p=>Object.assign({},p,{cores:cor(p)})).filter(p=>p.cores.length);
 const selL=document.getElementById('loja');LOJAS.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).forEach(l=>{const o=document.createElement('option');o.value=l.n;o.textContent=l.nome;selL.appendChild(o)});selL.value=LJ;selL.onchange=()=>{LJ=selL.value;atual='Todos';try{history.replaceState(null,'',location.pathname+'?loja='+LJ)}catch(e){}selo();render()};function selo(){document.getElementById('selo').textContent=(CORP()?'Venda Corporativa · ':'Natal 2026 · ')+LOJAS.find(l=>l.n===LJ).nome}selo();
+/* 13/12 (Ramon): busca pela referência, só na versão corporativa. Aceita o modelo (5 números), a referência completa ou o código de barras */
+let BQ='';const casa=r=>r.includes(BQ)||(BQ.length>9&&BQ.startsWith(r));const campoQ=document.getElementById('q');let tq=0;
+if(CORP()){document.getElementById('bq').hidden=false;campoQ.oninput=()=>{clearTimeout(tq);tq=setTimeout(()=>{BQ=campoQ.value.replace(/\D/g,'');render();const h=document.querySelector('header').offsetHeight;if(scrollY>h)scrollTo(0,h)},200)};campoQ.onkeydown=e=>{if(e.key==='Enter')campoQ.blur()}}
+function temNa(n){return CORP()&&n==='049'?P.some(p=>p.cores.some(c=>c.est.length&&casa(c.ref))):Object.keys(EST[n]||{}).some(casa)}
+function vazio(){const d=document.createElement('div');d.className='vazio';const nm=LOJAS.find(l=>l.n===LJ).nome,o=LOJAS.filter(l=>l.n!==LJ&&temNa(l.n)).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));const b=document.createElement('b');b.textContent='Ref. '+BQ;d.append(b,o.length?' não tem na loja '+nm+'. Tem em:':' não foi encontrada no catálogo. Confira os números.');
+ if(o.length){const g=document.createElement('div');o.forEach(l=>{const k=document.createElement('button');k.className='chip';k.textContent=l.nome;k.onclick=()=>{selL.value=l.n;selL.onchange()};g.append(k)});d.append(g)}return d}
 const chips=document.getElementById('chips'),lista=document.getElementById('lista');
-function chip(n,q){const b=document.createElement('button');b.className='chip'+(n===atual?' on':'');b.innerHTML=n+'<b>'+q+'</b>';b.onclick=()=>{atual=n;render();scrollTo({top:document.querySelector('nav').offsetTop,behavior:'smooth'})};chips.appendChild(b)}
+function chip(n,q){const b=document.createElement('button');b.className='chip'+(n===atual?' on':'');b.innerHTML=n+'<b>'+q+'</b>';b.onclick=()=>{atual=n;BQ='';campoQ.value='';render();scrollTo({top:document.querySelector('nav').offsetTop,behavior:'smooth'})};chips.appendChild(b)}
 const mx=p=>Math.max(0,...p.cores.map(c=>c.preco||0));
 function card(p){p=Object.assign({},p);const el=document.createElement('div');el.className='card';
  const show=i=>{const c=p.cores[i];el.querySelector('.foto img').src=((window.IMG||{})[c.ref]||c.img||'sem-foto.svg');el.querySelector('.cor').textContent=c.cor;
@@ -84,9 +92,9 @@ function card(p){p=Object.assign({},p);const el=document.createElement('div');el
  el.innerHTML='<div class="foto"><img loading="lazy" alt=""><span class="off"></span></div><div class="info"><div class="nome"></div><div class="cor"></div>'+(p.cores.length>1?'<div class="bol">'+p.cores.map(c=>'<button aria-label="'+c.cor+'"><img loading="lazy" src="'+(((window.IMG||{})[c.ref]||c.img||'sem-foto.svg'))+'" alt=""></button>').join('')+'</div>':'')+'<div class="preco"></div><button class="vt" type="button">Ver tamanhos ▾</button><div class="tl">Tamanhos disponíveis (peças):</div><div class="tams"></div><div class="cdv">Consultar disponibilidade</div><div class="ref"></div><a class="quero" target="_blank" rel="noopener">EU QUERO</a></div>';
  el.querySelector('.nome').textContent=p.nome;const tg=e=>{if(e.target.closest('.tams,.bol,.quero'))return;el.classList.toggle('aberto');el.querySelector('.vt').textContent=el.classList.contains('aberto')?'Fechar ▴':'Ver tamanhos ▾'};el.querySelector('.foto').onclick=tg;el.querySelector('.nome').onclick=tg;el.querySelector('.vt').onclick=tg;
  el.querySelectorAll('.bol button').forEach((b,k)=>b.onclick=()=>show(k));
- show(Math.max(0,p.cores.findIndex(c=>c.preco===mx(p))));return el}
-function render(){const V=PV();const cs=cats.filter(c=>V.some(p=>p.cat===c));if(atual!=='Todos'&&!cs.includes(atual))atual='Todos';chips.innerHTML='';chip('Todos',V.length);cs.forEach(c=>chip(c,V.filter(p=>p.cat===c).length));
- lista.innerHTML='';(atual==='Todos'?cs:[atual]).forEach(c=>{const s=document.createElement('section');s.className='cat';s.innerHTML='<h2></h2><div class="grid"></div>';s.querySelector('h2').textContent=c;
+ show(Math.max(0,p.cores.findIndex(c=>BQ?casa(c.ref):c.preco===mx(p))));return el}
+function render(){const V=PV().filter(p=>!BQ||p.cores.some(c=>casa(c.ref)));if(BQ)atual='Todos';const cs=cats.filter(c=>V.some(p=>p.cat===c));if(atual!=='Todos'&&!cs.includes(atual))atual='Todos';chips.innerHTML='';chip('Todos',V.length);cs.forEach(c=>chip(c,V.filter(p=>p.cat===c).length));
+ lista.innerHTML='';if(BQ&&!V.length)lista.append(vazio());(atual==='Todos'?cs:[atual]).forEach(c=>{const s=document.createElement('section');s.className='cat';s.innerHTML='<h2></h2><div class="grid"></div>';s.querySelector('h2').textContent=c;
   V.filter(p=>p.cat===c).sort((a,b)=>mx(b)-mx(a)||(b.ch||'').localeCompare(a.ch||'')||b.modelo.localeCompare(a.modelo)).forEach(p=>s.querySelector('.grid').appendChild(card(p)));lista.appendChild(s)})}
 render();
 </script></body></html>
