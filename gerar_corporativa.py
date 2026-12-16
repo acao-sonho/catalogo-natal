@@ -10,6 +10,8 @@ R=[('<head>','<head><base href="../"><script>window.MODO="corp"</script>'),
 ('Catálogo de Natal 2026: escolha o seu presente na loja mais perto de você.','Preços exclusivos para venda corporativa: 30% off.'),
 ('<meta property="og:url" content="'+B+'">','<meta property="og:url" content="'+B+'corporativa/">'),
 ('og-natal.jpg','og-corporativa.jpg'),
+('href="manifest.webmanifest"','href="corporativa/manifest.webmanifest"'),
+('content="Natal Sonho"','content="Sonho Corporativo"'),
 ('<title>Natal dos Sonhos</title>','<title>Venda Corporativa · Natal dos Sonhos</title>')]
 for a,b in R:
   assert a in s,a[:50]; s=s.replace(a,b,1)
